@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>倫敦冰島之旅 2024</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Noto Sans TC", sans-serif;
+        background-color: #f0f9ff;
+        color: #334155;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      .active-tab {
+        background-color: #0ea5e9;
+        color: white;
+        box-shadow: 0 4px 14px 0 rgba(14, 165, 233, 0.3);
+      }
+      .glass-morphism {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .ice-blue-gradient {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      }
+      .card-shadow {
+        box-shadow:
+          0 10px 25px -5px rgba(14, 165, 233, 0.05),
+          0 8px 10px -6px rgba(14, 165, 233, 0.05);
+      }
+      .animate-fadeIn {
+        animation: fadeIn 0.3s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .calendar-day {
+        min-height: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 4px 2px;
+        border-radius: 8px;
+        font-size: 10px;
+        transition: all 0.2s;
+        border: 1px solid #f1f5f9;
+      }
+      .guide-check {
+        display: flex;
+        align-items: center;
+        font-size: 11px;
+        margin-bottom: 6px;
+      }
+      .guide-check i {
+        margin-right: 8px;
+        color: #0ea5e9;
+      }
+    </style>
+  </head>
+  <body
+    class="max-w-md mx-auto shadow-2xl min-h-screen relative overflow-x-hidden"
+  >
+    <div id="app" class="pb-28">
+      <!-- Header -->
+      <header
+        class="bg-white/80 backdrop-blur-md px-6 pt-10 pb-4 sticky top-0 z-40 border-b border-blue-50"
+      >
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-2xl font-bold text-sky-600 tracking-tight">
+              倫敦冰島之旅🇬🇧🇮🇸
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">
+              2024/3/21 - 4/7 • 18天17晚
+            </p>
+          </div>
+          <div class="bg-sky-50 px-3 py-1.5 rounded-2xl text-right">
+            <p
+              class="text-[10px] text-sky-400 font-bold uppercase leading-tight"
+            >
+              溫度範圍
+            </p>
+            <p class="text-sm font-bold text-sky-600">-2 ~ 10°C</p>
+          </div>
+        </div>
+
+        <!-- Horizontal Date Scroller -->
+        <div
+          v-if="currentView === 'itinerary'"
+          class="mt-6 overflow-x-auto hide-scrollbar flex space-x-3 py-2"
+        >
+          <button
+            v-for="(day, index) in itinerary"
+            :key="index"
+            @click="activeDayIndex = index"
+            class="flex-shrink-0 w-14 h-16 rounded-2xl flex flex-col items-center justify-center transition-all border border-transparent"
+            :class="activeDayIndex === index ? 'active-tab' : 'bg-slate-50 text-slate-400'"
+          >
+            <span class="text-[10px] uppercase font-medium"
+              >{{ day.shortDate.split('/')[0] }}</span
+            >
+            <span class="text-lg font-bold"
+              >{{ day.shortDate.split('/')[1] }}</span
+            >
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-5 mt-4">
+        <!-- 1. 行程月曆總覽 View -->
+        <div
+          v-if="currentView === 'overview'"
+          class="space-y-6 animate-fadeIn pb-6"
+        >
+          <h2 class="text-lg font-bold text-slate-700 flex items-center">
+            <i data-lucide="calendar" class="w-5 h-5 mr-2 text-sky-500"></i>
+            行程月曆概覽
+          </h2>
+
+          <!-- March 2024 -->
+          <div
+            class="bg-white p-4 rounded-[2rem] card-shadow border border-slate-50"
+          >
+            <h3 class="text-sm font-black text-sky-400 mb-3 ml-2">
+              2024 MARCH 三月
+            </h3>
+            <div
+              class="calendar-grid text-[9px] font-bold text-slate-300 mb-1 text-center"
+            >
+              <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span
+              ><span>THU</span><span>FRI</span><span>SAT</span>
+            </div>
+            <div class="calendar-grid">
+              <div v-for="i in 5"></div>
+              <!-- Offset -->
+              <div
+                v-for="d in 31"
+                :key="'mar'+d"
+                class="calendar-day"
+                :class="getCalendarDayClass('03', d)"
+                @click="handleCalendarClick('03', d)"
+              >
+                <span class="font-bold mb-1">{{ d }}</span>
+                <span
+                  class="text-[8px] leading-tight text-center overflow-hidden h-6"
+                  v-html="getCalendarLabel('03', d)"
+                ></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- April 2024 -->
+          <div
+            class="bg-white p-4 rounded-[2rem] card-shadow border border-slate-50"
+          >
+            <h3 class="text-sm font-black text-sky-400 mb-3 ml-2">
+              2024 APRIL 四月
+            </h3>
+            <div
+              class="calendar-grid text-[9px] font-bold text-slate-300 mb-1 text-center"
+            >
+              <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span
+              ><span>THU</span><span>FRI</span><span>SAT</span>
+            </div>
+            <div class="calendar-grid">
+              <div v-for="i in 1"></div>
+              <!-- Offset -->
+              <div
+                v-for="d in 30"
+                :key="'apr'+d"
+                class="calendar-day"
+                :class="getCalendarDayClass('04', d)"
+                @click="handleCalendarClick('04', d)"
+              >
+                <span class="font-bold mb-1">{{ d }}</span>
+                <span
+                  class="text-[8px] leading-tight text-center overflow-hidden h-6"
+                  v-html="getCalendarLabel('04', d)"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 每日行程表 View -->
+        <div v-if="currentView === 'itinerary'" class="animate-fadeIn">
+          <!-- Day Banner -->
+          <div
+            class="mb-6 ice-blue-gradient p-5 rounded-[2.5rem] relative overflow-hidden"
+          >
+            <div class="absolute -right-4 -top-4 opacity-10">
+              <i data-lucide="map" class="w-24 h-24"></i>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="flex items-center space-x-2">
+                <span
+                  class="text-[10px] font-bold bg-sky-500 text-white px-2 py-0.5 rounded-full uppercase"
+                >
+                  Day {{ activeDayIndex + 1 }}
+                </span>
+                <span class="font-bold text-sky-800">
+                  {{ activeDay.titleEmoji }} {{ activeDay.transportTitle }}
+                </span>
+              </div>
+
+              <button
+                @click="toggleAllSpots"
+                class="flex-shrink-0 flex items-center space-x-1 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-100 text-xs font-medium text-sky-600 active:scale-95 transition-transform"
+              >
+                <i
+                  :data-lucide="allExpanded ? 'chevrons-up' : 'chevrons-down'"
+                  class="w-4 h-4"
+                ></i>
+                <span>{{ allExpanded ? '全部收起' : '全部展開' }}</span>
+              </button>
+            </div>
+            <p class="text-xs text-sky-700 leading-relaxed font-medium">
+              {{ activeDay.description }}
+            </p>
+            <div
+              v-if="activeDay.driveTime"
+              class="mt-3 flex items-center text-[11px] font-bold text-sky-900 bg-white/50 px-3 py-1.5 rounded-xl w-fit"
+            >
+              <i data-lucide="clock" class="w-3 h-3 mr-1.5"></i> 車程：{{
+              activeDay.driveTime }}
+            </div>
+          </div>
+
+          <!-- Spots List -->
+          <div class="space-y-4">
+            <div
+              v-for="(spot, sIdx) in activeDay.spots"
+              :key="sIdx"
+              class="bg-white rounded-[2rem] overflow-hidden border border-slate-50 card-shadow"
+            >
+              <div
+                class="p-4 flex justify-between items-center"
+                @click="toggleSpot(sIdx)"
+              >
+                <div class="flex items-center space-x-4">
+                  <div
+                    class="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500 text-xs font-black"
+                  >
+                    0{{ sIdx + 1 }}
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">
+                      {{ spot.name }}
+                    </h3>
+                  </div>
+                </div>
+                <i
+                  data-lucide="chevron-down"
+                  class="w-4 h-4 text-slate-300 transition-transform"
+                  :class="spot.expanded ? 'rotate-180' : ''"
+                ></i>
+              </div>
+
+              <div v-if="spot.expanded" class="px-5 pb-5 animate-fadeIn">
+                <div
+                  class="group relative h-44 bg-slate-100 rounded-2xl mb-4 overflow-hidden shadow-inner"
+                >
+                  <img
+                    :src="spot.img || 'https://images.unsplash.com/photo-1531265728295-6504e9bb9f94?q=80&w=600'"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div
+                  class="bg-slate-50 p-4 rounded-2xl mb-4 border border-slate-100"
+                >
+                  <h4
+                    class="text-[10px] font-bold text-sky-400 uppercase mb-1 flex items-center"
+                  >
+                    <i data-lucide="message-circle" class="w-3 h-3 mr-1"></i>
+                    行程內容
+                  </h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    {{ spot.note }}
+                  </p>
+                </div>
+                <a
+                  :href="spot.mapLink"
+                  target="_blank"
+                  class="w-full bg-sky-500 text-white flex items-center justify-center py-3 rounded-2xl text-xs font-bold shadow-lg shadow-sky-100 transition-active active:scale-95"
+                >
+                  <i data-lucide="map-pinned" class="w-3 h-3 mr-2"></i> 在
+                  Google Map 中開啟
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Details -->
+          <div class="mt-10 mb-6 grid grid-cols-2 gap-3">
+            <div
+              class="bg-white p-4 rounded-3xl border border-slate-50 card-shadow"
+            >
+              <div class="flex items-center space-x-2 mb-2">
+                <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-400"></i
+                ><span class="text-[10px] font-bold text-slate-400 uppercase"
+                  >天氣狀況</span
+                >
+              </div>
+              <p class="text-xs font-bold text-slate-700">
+                {{ activeDay.weather.temp }} / {{ activeDay.weather.desc }}
+              </p>
+            </div>
+            <div
+              class="bg-white p-4 rounded-3xl border border-slate-50 card-shadow"
+            >
+              <div class="flex items-center space-x-2 mb-2">
+                <i data-lucide="shirt" class="w-4 h-4 text-sky-400"></i
+                ><span class="text-[10px] font-bold text-slate-400 uppercase"
+                  >穿搭建議</span
+                >
+              </div>
+              <p class="text-[10px] font-medium text-slate-600 leading-tight">
+                {{ activeDay.weather.wear }}
+              </p>
+            </div>
+            <div
+              class="col-span-2 bg-slate-900 p-5 rounded-[2rem] text-white flex items-center justify-between mt-2 shadow-xl shadow-slate-200"
+            >
+              <div class="flex items-center space-x-4">
+                <div
+                  class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center"
+                >
+                  <i data-lucide="hotel" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-[9px] text-white/40 font-bold uppercase tracking-widest"
+                  >
+                    今日住宿
+                  </p>
+                  <h4 class="text-sm font-bold truncate max-w-[180px]">
+                    {{ activeDay.stay.name }}
+                  </h4>
+                </div>
+              </div>
+              <a
+                :href="activeDay.stay.link"
+                target="_blank"
+                class="bg-sky-500 p-2.5 rounded-xl transition-active active:scale-90"
+                ><i data-lucide="external-link" class="w-4 h-4"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 地圖 View -->
+        <div
+          v-if="currentView === 'map'"
+          class="h-[74vh] animate-fadeIn relative flex flex-col"
+        >
+          <div
+            class="flex-1 rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white relative bg-sky-50"
+          >
+            <iframe
+              src="https://www.google.com/maps/d/u/0/embed?mid=1OdRYNSsX22DN4h6LHW_8njUjbSG1Wjs&ehbc=2E312F"
+              class="w-full h-full"
+              style="border: 0"
+              allowfullscreen=""
+              loading="lazy"
+            >
+            </iframe>
+            <div
+              class="absolute top-4 left-4 right-4 bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-sky-100 shadow-xl"
+            >
+              <p class="text-[10px] font-black text-sky-600 uppercase mb-1">
+                行程景點地圖
+              </p>
+              <a
+                href="https://www.google.com/maps/d/u/0/embed?mid=1OdRYNSsX22DN4h6LHW_8njUjbSG1Wjs&ehbc=2E312F"
+                target="_blank"
+                class="w-full bg-sky-500 text-white flex items-center justify-center py-2.5 rounded-xl text-xs font-bold transition-active active:scale-95"
+              >
+                <i data-lucide="map" class="w-3 h-3 mr-2"></i> 直接開啟 Google
+                地圖景點
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 費用紀錄 View -->
+        <div
+          v-if="currentView === 'expenses'"
+          class="space-y-6 animate-fadeIn pb-12"
+        >
+          <h2 class="text-lg font-bold text-slate-700 flex items-center">
+            <i data-lucide="wallet" class="w-5 h-5 mr-2 text-sky-500"></i>
+            旅行費用紀錄
+          </h2>
+          <div
+            class="bg-white p-6 rounded-[2rem] card-shadow border border-slate-50 relative overflow-hidden"
+          >
+            <div class="absolute -right-6 -bottom-6 opacity-5">
+              <i data-lucide="dollar-sign" class="w-32 h-32"></i>
+            </div>
+            <div class="flex justify-between items-end mb-4">
+              <div>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">
+                  總預算進度
+                </p>
+                <h3 class="text-2xl font-black text-slate-800">
+                  $130,452
+                  <span class="text-xs text-slate-300 font-normal"
+                    >/ $150,000</span
+                  >
+                </h3>
+              </div>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-sky-500 rounded-full"
+                style="width: 87%"
+              ></div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div
+              v-for="(item, idx) in expenses"
+              :key="idx"
+              class="bg-white p-4 rounded-3xl border border-slate-50 card-shadow flex flex-col space-y-2"
+            >
+              <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                  <div
+                    class="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500"
+                  >
+                    <i :data-lucide="item.icon" class="w-4 h-4"></i>
+                  </div>
+                  <h4 class="font-bold text-slate-700 text-sm">
+                    {{ item.category }}
+                  </h4>
+                </div>
+                <p class="text-xs font-black text-slate-800">
+                  ${{ item.amount.toLocaleString() }}
+                </p>
+              </div>
+              <div v-if="item.note" class="bg-slate-50 p-2 rounded-xl">
+                <p class="text-[10px] text-slate-500">{{ item.note }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 指南 View (恢復完整版本) -->
+        <div
+          v-if="currentView === 'guide'"
+          class="space-y-6 animate-fadeIn pb-12"
+        >
+          <h2 class="text-xl font-bold text-sky-600">💡 旅遊攻略 & 備忘錄</h2>
+
+          <!-- 轉機 To-Do List -->
+          <div
+            class="bg-white p-6 rounded-[2rem] card-shadow border border-slate-50"
+          >
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="bg-sky-50 p-2.5 rounded-xl text-sky-500">
+                <i data-lucide="list-checks" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-700">轉機過夜 To-Do</h3>
+            </div>
+            <div class="space-y-1">
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 準備好長度足夠的充電線
+              </div>
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 確認行動電源滿格電量
+              </div>
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 下載離線劇集 (機上/過夜用)
+              </div>
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 隨身攜帶頸枕、眼罩及耳塞
+              </div>
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 換穿厚襪子及薄毯
+              </div>
+              <div class="guide-check">
+                <i data-lucide="check-circle-2"></i> 準備糧食泡麵及飲料
+              </div>
+            </div>
+          </div>
+
+          <!-- 匯率與支付建議 -->
+          <div class="bg-white p-6 rounded-[2rem] card-shadow space-y-5">
+            <div class="flex items-center space-x-4">
+              <div class="bg-amber-50 p-2.5 rounded-xl text-amber-500">
+                <i data-lucide="banknote" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-700">匯率與消費建議</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-slate-50 p-4 rounded-2xl">
+                <p class="text-[10px] text-slate-400 font-bold uppercase">
+                  英鎊 GBP
+                </p>
+                <p class="text-lg font-black text-sky-600">≈ 41.5 TWD</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-2xl">
+                <p class="text-[10px] text-slate-400 font-bold uppercase">
+                  冰島克朗 ISK
+                </p>
+                <p class="text-lg font-black text-sky-600">≈ 0.23 TWD</p>
+              </div>
+            </div>
+            <div
+              class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 flex items-start space-x-3"
+            >
+              <i
+                data-lucide="credit-card"
+                class="w-5 h-5 text-emerald-600 mt-1"
+              ></i>
+              <p class="text-[11px] text-emerald-700 leading-relaxed font-bold">
+                全程信用卡消費：本次行程不需要換現金。感應支付（Apple
+                Pay/感應卡）暢通無阻。
+              </p>
+            </div>
+          </div>
+
+          <!-- 自駕與裝備 -->
+          <div class="bg-white p-6 rounded-[2rem] card-shadow">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="bg-orange-50 p-2.5 rounded-xl text-orange-500">
+                <i data-lucide="luggage" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-slate-700">裝備建議</h3>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start">
+                <div class="text-sky-500 mr-2">•</div>
+                <p class="text-xs text-slate-500">
+                  行李限制：隨身 7kg / 托運 20kg (建議壓縮袋)。
+                </p>
+              </div>
+              <div class="flex items-start">
+                <div class="text-sky-500 mr-2">•</div>
+                <p class="text-xs text-slate-500">
+                  必備：防水登山鞋 (瀑布/冰洞必備)、防水外套。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 自駕專區 -->
+          <div class="bg-sky-600 p-6 rounded-[2rem] text-white shadow-xl">
+            <div class="flex items-center space-x-2 mb-3">
+              <i data-lucide="car-front" class="w-5 h-5"></i>
+              <h3 class="font-bold">冰島自駕注意事項</h3>
+            </div>
+            <p class="text-xs opacity-90 leading-relaxed mb-2">
+              • 風大開門請抓緊，以免車門吹翻毀損。
+            </p>
+            <p class="text-xs opacity-90 leading-relaxed mb-2">
+              • 下載<a
+                href="https://apps.apple.com/tw/app/f%C3%A6r%C3%B0-og-ve%C3%B0ur/id1486348026"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-white font-bold"
+              >
+                Færð & Veður App</a
+              >，查看即時路況、路面結冰/積雪狀態、溫度、強風預警及實時路況。
+            </p>
+
+            <p class="text-xs opacity-90 leading-relaxed">
+              • 自助加油需預借現金密碼 (PIN Code)。
+            </p>
+            <p class="text-xs opacity-90 leading-relaxed">
+              • 推薦超市：BONUS、KRONAN，需要留意超市的營業時間。
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav
+        class="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass-morphism h-22 flex justify-around items-center px-4 rounded-t-[3rem] shadow-[0_-10px_40px_rgba(14,165,233,0.1)] z-50"
+      >
+        <button
+          @click="currentView = 'overview'"
+          class="flex flex-col items-center py-3 min-w-[50px]"
+          :class="currentView === 'overview' ? 'text-sky-600' : 'text-slate-300'"
+        >
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          <span class="text-[8px] mt-1.5 font-black uppercase tracking-widest"
+            >總覽</span
+          >
+        </button>
+        <button
+          @click="currentView = 'itinerary'"
+          class="flex flex-col items-center py-3 min-w-[50px]"
+          :class="currentView === 'itinerary' ? 'text-sky-600' : 'text-slate-300'"
+        >
+          <i data-lucide="map-pin" class="w-5 h-5"></i>
+          <span class="text-[8px] mt-1.5 font-black uppercase tracking-widest"
+            >行程</span
+          >
+        </button>
+        <button
+          @click="currentView = 'map'"
+          class="flex flex-col items-center py-3 min-w-[50px]"
+          :class="currentView === 'map' ? 'text-sky-600' : 'text-slate-300'"
+        >
+          <i data-lucide="map" class="w-5 h-5"></i>
+          <span class="text-[8px] mt-1.5 font-black uppercase tracking-widest"
+            >地圖</span
+          >
+        </button>
+        <button
+          @click="currentView = 'expenses'"
+          class="flex flex-col items-center py-3 min-w-[50px]"
+          :class="currentView === 'expenses' ? 'text-sky-600' : 'text-slate-300'"
+        >
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[8px] mt-1.5 font-black uppercase tracking-widest"
+            >費用</span
+          >
+        </button>
+        <button
+          @click="currentView = 'guide'"
+          class="flex flex-col items-center py-3 min-w-[50px]"
+          :class="currentView === 'guide' ? 'text-sky-600' : 'text-slate-300'"
+        >
+          <i data-lucide="lightbulb" class="w-5 h-5"></i>
+          <span class="text-[8px] mt-1.5 font-black uppercase tracking-widest"
+            >指南</span
+          >
+        </button>
+      </nav>
+    </div>
+
+    <script>
+      const { createApp, ref, computed, watch, onMounted } = Vue;
+
+      createApp({
+        setup() {
+          const currentView = ref("overview");
+          const activeDayIndex = ref(0);
+
+          // 費用紀錄數據
+          const expenses = ref([
+            {
+              category: "機票",
+              budget: 30000,
+              amount: 33423,
+              note: "倫敦台北 $24823 / 冰島倫敦 $8600",
+              icon: "plane",
+            },
+            {
+              category: "網路",
+              budget: 2000,
+              amount: 1361,
+              note: "Klook 🔪💢",
+              icon: "wifi",
+            },
+            {
+              category: "保險",
+              budget: 2500,
+              amount: 1761,
+              note: "新安東京",
+              icon: "shield-check",
+            },
+            {
+              category: "住宿",
+              budget: 37500,
+              amount: 26293,
+              note: "",
+              icon: "hotel",
+            },
+            {
+              category: "交通",
+              budget: 30000,
+              amount: 22304,
+              note: "冰島自駕 / 倫敦自駕",
+              icon: "car",
+            },
+            {
+              category: "娛樂",
+              budget: 10000,
+              amount: 18754,
+              note: "藍冰洞/Sky lagoon/浮潛/哈利波特影城/歌劇魅影/倫敦Pass",
+              icon: "ticket",
+            },
+            {
+              category: "餐費",
+              budget: 15000,
+              amount: 11185,
+              note: "",
+              icon: "utensils",
+            },
+            {
+              category: "生活費",
+              budget: 500,
+              amount: 59,
+              note: "",
+              icon: "shopping-bag",
+            },
+            {
+              category: "購物",
+              budget: 12500,
+              amount: 4512,
+              note: "",
+              icon: "shopping-cart",
+            },
+            {
+              category: "伴手禮",
+              budget: 9000,
+              amount: 8681,
+              note: "",
+              icon: "gift",
+            },
+            {
+              category: "明信片",
+              budget: 1000,
+              amount: 2120,
+              note: "",
+              icon: "mail",
+            },
+          ]);
+
+          // 行程數據
+          const itinerary = ref([
+            {
+              shortDate: "03/21",
+              titleEmoji: "✈️",
+              transportTitle: "長途飛行啟程",
+              calLabel: "✈️<br>啟程",
+              description:
+                "搭乘汶萊航空BI452 14:30 桃園 T1 飛往汶萊，接續 BI097 飛往倫敦",
+              spots: [
+                {
+                  name: "BI452｜桃園機場 T1",
+                  note: "14:30 台北-18:01汶萊，需提前2小時報到，預計 12:00 抵達桃園機場第一航廈。",
+                  mapLink: "https://maps.app.goo.gl/2aL5VnjP1KBwXF667",
+                  expanded: true,
+                  img: "https://lh3.googleusercontent.com/gps-cs-s/AHVAweplKk4faZZJXLPYkmGfv21-gsnaY0tfQVFjbwem0QZDkSywiDeeNe7-iCRTwmgQalhiNk5tFw_RhMUel_PMO90v4Ya_iJ0wUTd7Q9IYx00g4LxPk-q08b2NC3nf2PRjmQbA7It4TA=w408-h306-k-no",
+                },
+                {
+                  name: "BI097｜汶萊國際機場",
+                  note: "20:25 汶萊- 3/22 07:20倫敦。轉機時長2小時",
+                  mapLink: "https://maps.app.goo.gl/tCVQu54RDZPj1dMeA",
+                  expanded: true,
+                  img: "https://i0.wp.com/ninetyroadtravel.com/wp-content/uploads/2023/11/image-26.png?resize=800%2C529&ssl=1",
+                },
+              ],
+              stay: {
+                name: "機上過夜 / 汶萊航廈",
+                link: "https://maps.app.goo.gl/tCVQu54RDZPj1dMeA",
+              },
+              weather: { temp: "22°C", desc: "晴", wear: "飛行舒適用休閒服" },
+            },
+            {
+              shortDate: "03/22",
+              titleEmoji: "🗿",
+              transportTitle: "倫敦市區 (Day 1)",
+              calLabel: "🗿<br>倫敦",
+              mode: "Big Bus+Uber",
+              description:
+                "倫敦市區行程，主要使用倫敦pass兌換 Big Bus隨上隨下巴士及各景點門票",
+              spots: [
+                {
+                  name: "倫敦機場至飯店",
+                  note: "搭乘伊莉莎白線至帕丁頓站轉Uber前往飯店｜車程約46分鐘",
+                  mapLink: "https://maps.app.goo.gl/56GqoTGkb3hZj21z7",
+                  img: "https://static.liontech.com.tw/hotelpics/UK/UKLON363/UKLON363_VIEW.jpg",
+                  expanded: true,
+                },
+                {
+                  name: "聖保羅大教堂",
+                  note: "建於 17 世紀的大教堂，擁有 365 英尺高的圓頂，爬到頂樓可以看到倫敦市區的各個景點",
+                  mapLink: "https://maps.app.goo.gl/Fd61JRFtNfETJ9Dx9",
+                  expanded: true,
+                  img: "https://www.leo-travel.idv.tw/wp-content/uploads/united-kingdom-england-london-st-paul-cathedral-DSC_0689.webp",
+                },
+                {
+                  name: "Five Guys",
+                  note: "客製化的漢堡、薯條給超級爆多吃不完、汽水喝到飽而且有很多不同口味",
+                  mapLink: "https://maps.app.goo.gl/9BeRvbUXT7H42FDR6",
+                  img: "https://assets.simpleviewinc.com/simpleview/image/upload/c_limit,q_75,w_1200/v1/crm/huntsville/Five-Guys_c0cd4e54-5056-a36a-08746756be0c75c0.jpg",
+                  expanded: true,
+                },
+                {
+                  name: "倫敦塔橋 & 倫敦塔",
+                  note: "因為有通票可以免費換，基本上滿無聊的，一個中世紀城堡、一個就是觀景台",
+                  mapLink: "https://maps.app.goo.gl/xDsdZ53LrshDTVYM8",
+                  expanded: true,
+                  img: "https://www.leo-travel.idv.tw/wp-content/uploads/united-kingdom-england-london-tower-bridge-DSC_0772.webp",
+                },
+                {
+                  name: "環球劇場 / 千禧橋",
+                  note: "想買2Bornot2B鉛筆沒買到｜會在露天場地上演莎士比亞戲劇。",
+                  mapLink: "https://maps.app.goo.gl/kenrHH2vaxAEk2Tv5",
+                  expanded: true,
+                  img: "https://ap-northeast-1-ntch-website-par-files.s3-accelerate.amazonaws.com/par/upload/wdc/file/show/e7ehJJ11",
+                },
+                {
+                  name: "大英博物館",
+                  note: "aka強盜博物館，免費參觀但可以事先預約，館藏很壯觀，有埃及的木乃伊、人面獅身、復活島的摩艾、中國很多佛像或瓷器、希臘的雕像",
+                  mapLink: "https://maps.app.goo.gl/7NyeSP5z4Wz8jPNA9",
+                  expanded: true,
+                  img: "https://res.klook.com/images/fl_lossy.progressive,q_65/c_fill,w_1295,h_861/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/nxlicq35jjcu9cp0txrn/%E5%A4%A7%E8%8B%B1%E5%8D%9A%E7%89%A9%E9%A4%A8%E9%87%8D%E9%BB%9E%E9%A4%A8%E8%97%8F%E8%AA%9E%E9%9F%B3%E5%B0%8E%E8%A6%BD%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%8F%E8%8B%B1%E8%AA%9E%EF%BC%89.jpg",
+                },
+              ],
+              stay: {
+                name: "倫敦麥達維爾萬豪",
+                link: "https://maps.app.goo.gl/zknHZL7iDy3TmKpYA",
+              },
+              weather: {
+                temp: "10°C",
+                desc: "多雲毛毛雨",
+                wear: "風衣、圍巾、防水鞋",
+              },
+            },
+            {
+              shortDate: "03/23",
+              titleEmoji: "🪄",
+              transportTitle: "哈利波特魔法日",
+              calLabel: "🪄<br>哈利波特",
+              mode: "倫敦地鐵",
+              description:
+                "哈利波特影城、國王十字車站、福爾摩斯紀念館，主要是地鐵及步行",
+              spots: [
+                {
+                  name: "哈利波特影城",
+                  note: "預訂含接送及門票哈利波特影城行程，是實際拍攝哈利波特電影的場景，馬不停蹄逛滿4小時",
+                  mapLink: "https://maps.app.goo.gl/EPGdA9pcwihE6K5A8",
+                  expanded: true,
+                  img: "https://v3-statics.mirrormedia.mg/images/20230418131423-1899e9b0281994d4c08c79a659f56b88-w1600.webP",
+                },
+                {
+                  name: "國王十字車站",
+                  note: "倫敦國王十字車站（裡面有哈利波特的9¾月台），也有哈利波特的專賣店",
+                  mapLink: "https://maps.app.goo.gl/4sUUXg3g8182sfadA",
+                  expanded: true,
+                  img: "https://richabba.com/wp-content/uploads/2021/11/Platform-9%C2%BE-1024x683.jpg",
+                },
+                {
+                  name: "Flat Iron Steak",
+                  note: "倫敦CP值牛排、重點是餐後的冰淇淋超級好吃",
+                  mapLink: "https://maps.app.goo.gl/FcsaFX9sror9xAZeA",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJThtCy1dkTxYaVAuf3jfOFgNejVdlI1FUQg&s",
+                },
+                {
+                  name: "貝克街福爾摩斯紀念館",
+                  note: "221B Baker St.，鄰近的貝克街站是世界最老的地鐵站，裡面有很多福爾摩斯的彩蛋",
+                  mapLink: "https://maps.app.goo.gl/aUfqeDtsJ9sMEW5y9",
+                  expanded: true,
+                  img: "https://www.travelliker.com.hk/img/upload/img/1-622.jpg",
+                },
+              ],
+              stay: {
+                name: "倫敦麥達維爾萬豪",
+                link: "https://maps.app.goo.gl/zknHZL7iDy3TmKpYA",
+              },
+              weather: {
+                temp: "8°C",
+                desc: "陰冷偶陣雨",
+                wear: "厚外套、圍巾",
+              },
+            },
+            {
+              shortDate: "03/24",
+              titleEmoji: "⏲️",
+              transportTitle: "格林威治跨子午線",
+              calLabel: "⏲️<br>格林威治",
+              mode: "地鐵+Uber",
+              description: "主要交通方式為地鐵，景點距離較遠，精神已登出",
+              spots: [
+                {
+                  name: "大笨鐘/倫敦之眼",
+                  note: "日出光線最美、鐘聲每15分鐘一次",
+                  mapLink: "https://maps.app.goo.gl/P7PsP4Bt39wBbX2z8",
+                  expanded: true,
+                  img: "https://image.cdn-eztravel.com.tw/_5QNNqsu-UACGhjRSkUZ2IHI8Xf5FYozmQMuGnWNHq8/g:ce/aHR0cHM6Ly92YWNhdGlvbi5jZG4tZXp0cmF2ZWwuY29tLnR3L2ltZy9WRFIvVUtfNzk1NTc0NzguanBn.jpg",
+                },
+                {
+                  name: "白金漢宮",
+                  note: " 週一三五日 11:00衛兵交接 (https://mimihan.tw/buckingham-palace/)",
+                  mapLink: "https://maps.app.goo.gl/xew3ajnfksNFo92A9",
+                  expanded: true,
+                  img: "https://img.honglingjin.co.uk/2019/01/Buckingham-palace-guard-change-timetable.jpg",
+                },
+                {
+                  name: "格林威治天文館",
+                  note: "跟本初子午線合照，跨越東西半球。",
+                  mapLink: "https://maps.app.goo.gl/MMeYMmJWzcF3rMjA9",
+                  expanded: true,
+                  img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi5lJSJnCt6ReAmbiodOg9Avpd4lMhgKAiupfxVuNhnsA5IVLMsVpyARkKDgGCv3UorstX0rtDMjFi3wJPZapL4UmF0YnNfUoxHQZoxYeCesHZvq4mFIUtdwbiMlVMbQgJ7csYHpIeStCNm/",
+                },
+                {
+                  name: "自然歷史博物館",
+                  note: "免費！大廳掛著巨大藍鯨化石，恐龍展區也有各種恐龍化石",
+                  mapLink: "https://maps.app.goo.gl/wUdmsqwM5ExDViLt5",
+                  expanded: true,
+                  img: "https://www.wilhelmchang.com/wp-content/uploads/2024/09/WCP-3038-1-1024x684.jpg",
+                },
+              ],
+              stay: {
+                name: "盧頓機場萬怡酒店",
+                link: "https://maps.app.goo.gl/gKGevFCrWyYdYxDq7",
+              },
+              weather: { temp: "7°C", desc: "晴", wear: "大衣外套" },
+            },
+            {
+              shortDate: "03/25",
+              titleEmoji: "🌭",
+              transportTitle: "飛往冰島：雷克雅維克市區",
+              calLabel: "🇮🇸<br>冰島",
+              mode: "飛機+步行",
+              description: "抵達雷克雅維克市區，主要是在市區步行。",
+              spots: [
+                {
+                  name: "EZY2643｜盧頓機場",
+                  note: "7:35倫敦-10:45冰島，提前2小時到機場check in",
+                  mapLink: "https://maps.app.goo.gl/YNGATCpsJTW2hYpZ8",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXM8mgDy3c3XXS_h-dBMgiOQVhynnyxMKegA&s",
+                },
+                {
+                  name: "閣樓嗨青年旅館 (Loft)",
+                  note: "下飛機後訂機場接送到住宿放行李",
+                  mapLink: "https://maps.app.goo.gl/ARgpFrx4iMka2AYd7",
+                  expanded: true,
+                  img: "https://content.skyscnr.com/available/2331773405/2331773405_WxH.jpg",
+                },
+                {
+                  name: "Bæjarins Beztu Pylsur 熱狗",
+                  note: "🌟 知名熱狗店（但機場也有得吃）",
+                  mapLink: "https://maps.app.goo.gl/MWfQsc46PxyKHNnK9",
+                  expanded: false,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS58eUhdkt3uVVpFzFs3sv0ApaQxW7kWXhrLQ&s",
+                },
+                {
+                  name: "Seabaron 海鮮",
+                  note: "知名龍蝦湯",
+                  mapLink: "https://maps.app.goo.gl/zzHREijchS1bzqQHA",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGoUtLqTE9nXfhUXL_18UbBQDUd7gT_ZMQdg&s",
+                },
+                {
+                  name: "哈爾格林姆教堂",
+                  note: "從彩虹接沿路逛紀念品店，可以買到羊毛香皂、MJUK(毛帽店)到教堂後上到塔樓拍照",
+                  mapLink: "https://maps.app.goo.gl/aZqVGy3Y4jn1qjvr7",
+                  expanded: true,
+                  img: "https://cdn.wannar.com/scenics_images/1699/1699-1_640x480.jpg",
+                },
+              ],
+              stay: {
+                name: "閣樓嗨青年旅館 (Loft)",
+                link: "https://maps.app.goo.gl/LoftHostel",
+              },
+              weather: { temp: "2°C", desc: "寒冷", wear: "毛帽、防水外套" },
+            },
+            {
+              shortDate: "03/26",
+              titleEmoji: "🤿",
+              transportTitle: "自駕：黃金圈與浮潛",
+              calLabel: "🤿<br>浮潛",
+              mode: "自駕",
+              driveTime: "4小時",
+              description: "黃金圈景點、大裂縫浮潛，入住黑沙灘公寓酒店",
+              spots: [
+                {
+                  name: "辛格韋德利瀑布",
+                  note: "看板塊交界處大裂縫。",
+                  mapLink: "https://maps.app.goo.gl/L1314r9s1kd9nSa3A",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSfCuXIFhUoy3yDYMBqLnkisFCgPGlU_ePjw&s",
+                },
+                {
+                  name: "Silfra 大裂縫浮潛",
+                  note: "時長大約3小時，歐美板塊交界浮潛體驗，穿乾式潛水衣完全躺在水上飄過去（水可以喝）",
+                  mapLink: "https://maps.app.goo.gl/3YN2sahtYAziES6H7",
+                  expanded: true,
+                  img: "https://i0.wp.com/alifeofadventures.com/wp-content/uploads/2022/09/silfra-rift-edits-04.jpg?fit=1000%2C750&ssl=1",
+                },
+                {
+                  name: "黃金瀑布 Gullfoss",
+                  note: "美麗的雙層瀑布。",
+                  mapLink: "https://maps.app.goo.gl/cUSjjar4ubMSQzth9",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSP_St_B93L-J9IeLPLIIctN745XPka6lTpXg&s",
+                },
+                {
+                  name: "間歇泉 Geysir Hot Springs",
+                  note: "知名的間歇泉，每幾分鐘噴發一次，可射出高達 70 公尺的水柱。",
+                  mapLink: "https://maps.app.goo.gl/7WTAhGTpCgkKHUe68",
+                  expanded: true,
+                  img: "https://cdn-imgix.headout.com/media/images/3b007a77f1fb9b7ad9d9f6a169f4a0bf-golden%20circle.jpg?auto=format&q=90&fit=crop&crop=faces",
+                },
+                {
+                  name: "Vik 鎮追極光💚",
+                  note: "入住黑沙灘公寓酒店、乾淨舒適、設備齊全、有海景",
+                  mapLink: "https://maps.app.goo.gl/BNrKMWS5jRwXzo8b7",
+                  expanded: true,
+                  img: "https://lilianyolo.wordpress.com/wp-content/uploads/2025/04/e586b0e5b3b6e6a5b5e58589-1.jpg?w=1024",
+                },
+              ],
+              stay: {
+                name: "黑沙灘公寓酒店（大推 ⭐️⭐️⭐️）",
+                link: "https://maps.app.goo.gl/sT2nmcXtEDH7td3Z7",
+              },
+              weather: {
+                temp: "-1°C",
+                desc: "強風",
+                wear: "保暖襪、發熱衣、防水外套",
+              },
+            },
+            {
+              shortDate: "03/27",
+              titleEmoji: "🏞️",
+              transportTitle: "南岸絕景巡禮",
+              calLabel: "🏞️<br>南岸",
+              mode: "自駕",
+              driveTime: "5小時",
+              description: "瀑布與黑沙灘。",
+              spots: [
+                {
+                  name: "紅頂教堂 (Vik)",
+                  note: "地標建築、眺望黑沙灘超美",
+                  mapLink: "https://maps.app.goo.gl/LVhdwWFRfMAcZ7b87",
+                  expanded: true,
+                  img: "https://images.adventures.is/assets/uploads/2025/07/08090539/Umbraco-web-Picturesque-aerial-view-of-Vik-I-Myrdal-church-at-the-top-of-the-hill-in-Iceland-in-winter.jpg",
+                },
+                {
+                  name: "塞里亞蘭瀑布",
+                  note: "可以走到瀑布後方",
+                  mapLink: "https://maps.app.goo.gl/xJVRKZCDfjafYpjt6",
+                  expanded: true,
+                  img: "https://live.staticflickr.com/3741/33526817772_90f5e05c8d_b.jpg",
+                },
+                {
+                  name: "斯科加爾瀑布",
+                  note: "巨大的彩虹瀑布",
+                  mapLink: "https://maps.app.goo.gl/DuAiqTLTrqSRtiAFA",
+                  expanded: true,
+                  img: "https://wendychangblog.com/wp-content/uploads/2024/03/20251001-1x0m8.jpg",
+                },
+                {
+                  name: "黑沙灘 / 玄武岩柱",
+                  note: "權力遊戲拍攝地之一、風超大、需要小心瘋狗浪",
+                  mapLink: "https://maps.app.goo.gl/KxDK4ZeW9txg2tjB9",
+                  expanded: true,
+                  img: "https://media-proc.singtao.co.uk/photo.php?s=https://media.singtao.co.uk/wp-content/uploads/master/2026/02/s1000952352.jpg&f=jpeg&w=815&q=75",
+                },
+                {
+                  name: "Fjaðrárgljúfur 羽毛河峽谷",
+                  note: "沿著步道往上爬，可以到最上方的觀景台，總共有3個觀景台，單程約30至45分鐘",
+                  mapLink: "https://maps.app.goo.gl/9wKQuuMG1wggYQCQ8",
+                  expanded: true,
+                  img: "https://www.sundaytour.com.tw/upfiles/chinese/attractions/tw_attractions_caty1649298490.jpg",
+                },
+              ],
+              stay: {
+                name: "The Black House（喜歡）",
+                link: "https://maps.app.goo.gl/oEMEUqbXKXVwc33z5",
+              },
+              weather: { temp: "1°C", desc: "晴", wear: "防水鞋、防水外套" },
+            },
+            {
+              shortDate: "03/28",
+              titleEmoji: "🧊",
+              transportTitle: "藍冰洞與冰河湖",
+              calLabel: "🧊<br>冰洞",
+              mode: "自駕+團",
+              driveTime: "5.5小時",
+              description: "夢幻藍冰洞探險、鑽石沙灘。",
+              spots: [
+                {
+                  name: "藍冰洞探險",
+                  note: "https://troll.is/tour/crystal-blue-ice-cave/ 搭乘超級吉普車，每年有的藍冰洞都不同，提供頭盔跟冰爪",
+                  mapLink: "https://maps.app.goo.gl/SC5JnpJvJFoqzXoo8",
+                  expanded: true,
+                  img: "https://sundaytour.com.tw/upfiles/chinese/attractions/tw_attractions_caty01595385653.jpg",
+                },
+                {
+                  name: "Jökulsárlón冰河湖",
+                  note: "冰河湖上飄著許多巨型冰塊，可以看到野生的海豹群 🦭",
+                  mapLink: "https://maps.app.goo.gl/KJRkaSshTqkeF2mv7",
+                  expanded: true,
+                  img: "https://mimigo.tw/wp-content/uploads/20230322001549_50.jpg",
+                },
+                {
+                  name: "龍蝦堡 🌟",
+                  note: "冰河湖旁的餐車，龍蝦堡很好吃！",
+                  mapLink: "https://maps.app.goo.gl/eydXKA1j5NmHvNSm9",
+                  expanded: true,
+                  img: "https://images.the500hiddensecrets.com/2022-03/iceland-eat-heimahumar_local_langoustine_truck.jpg?fit=max&h=630&ixlib=php-1.1.0&q=75&w=1200&s=2b21cddc7d550884e5f3ab2460160dbf",
+                },
+                {
+                  name: "鑽石冰沙灘",
+                  note: "冰川融化的冰塊漂到出海口擱淺在沙灘上",
+                  mapLink: "https://maps.app.goo.gl/QymdUVhm1jMBo9qbA",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJD_j_-D4b1e_OI-IyYZq7Br98_jjp8fYD9Q&s",
+                },
+                {
+                  name: "Airbnb",
+                  note: "溫馨便宜的住宿，附近有羊，位置有點難找",
+                  mapLink: "https://maps.app.goo.gl/e3esURr2nPdk2ia78",
+                  expanded: true,
+                  img: "https://a0.muscache.com/im/pictures/miso/Hosting-53718161/original/fdf4691d-c53e-408c-857a-8994857878cb.jpeg?im_w=1440",
+                },
+              ],
+              stay: {
+                name: "Airbnb",
+                link: "https://www.airbnb.com.tw/rooms/53718161",
+              },
+              weather: {
+                temp: "-2°C",
+                desc: "嚴寒",
+                wear: "所有保暖防水防風衣物、建議使用可以感應螢幕的手套",
+              },
+            },
+            {
+              shortDate: "03/29",
+              titleEmoji: "🌨️",
+              transportTitle: "冒險王小鎮與沸泥潭",
+              calLabel: "🌨️<br>東部",
+              mode: "自駕",
+              driveTime: "5.5小時",
+              description:
+                "冰島東部、氣候狀況不佳、多處封路，遺珠：黛提瀑布、Viti火山湖",
+              spots: [
+                {
+                  name: "白日夢冒險王小鎮",
+                  note: "白日夢冒險王的拍攝景點",
+                  mapLink: "https://maps.app.goo.gl/HCS8kxycAdU9qYnP8",
+                  expanded: true,
+                  img: "https://i.ytimg.com/vi/vL11gvXpBuU/maxresdefault.jpg",
+                },
+                {
+                  name: "Hengifoss亨利瀑布",
+                  note: "步道有點難走、地面結冰需要穿冰爪，陰天沒有很美",
+                  mapLink: "https://maps.app.goo.gl/qLRx293tbfLt8oDaA",
+                  expanded: true,
+                  img: "https://thephotohikes.com/wp-content/uploads/2022/07/DSC6951-2-1024x683.jpg",
+                },
+                {
+                  name: "沸泥潭 Hverir",
+                  note: "噴泥地貌，寒風搭配滾燙的泥漿，火山岩系的紅磚大山",
+                  mapLink: "https://maps.app.goo.gl/MVYVREdUerSdBaAd7",
+                  expanded: true,
+                  img: "https://gti.images.tshiftcdn.com/12316028/x/0/namaskard-pass.jpg",
+                },
+              ],
+              stay: {
+                name: "拉克薩飯店 (Laxa Hotel)",
+                link: "https://maps.app.goo.gl/UbkcZLnQJsh5n7Uf6",
+              },
+              weather: { temp: "-3°C", desc: "雪", wear: "厚外套、防風外套" },
+            },
+            {
+              shortDate: "03/30",
+              titleEmoji: "❄️",
+              transportTitle: "眾神瀑布與愛心阿克雷里",
+              calLabel: "❄️<br>北部",
+              mode: "自駕",
+              driveTime: "4小時",
+              description:
+                "北部最大城阿克雷里，可以留時間參加賞鯨行程，成功率幾近 100%",
+              spots: [
+                {
+                  name: "眾神瀑布 Godafoss",
+                  note: "傳說冰島為了避免信仰衝突（北歐舊神與基督教）引發內戰，決定改信基督教。為展現虔誠與告別舊時代，他將北歐神像丟入此瀑布，故得此名，象徵信仰轉換的歷史轉折點。",
+                  mapLink: "https://maps.app.goo.gl/21U8XLYddsm4G3F98",
+                  expanded: true,
+                  img: "https://images.prismic.io/perlan/ZmmbZ5m069VX1rQ__waterfall-godafoss5.png?auto=format,compress",
+                },
+                {
+                  name: "阿克雷里市區",
+                  note: "2008年冰島金融危機時，為了鼓勵居民、帶給民眾希望，阿克雷里將紅燈變成了愛心形狀。",
+                  mapLink: "https://maps.app.goo.gl/N8jJMJhLdssRXRvH7",
+                  expanded: true,
+                  img: "https://i0.wp.com/we4-travel.com/wp-content/uploads/2025/04/%E5%86%B0%E5%B3%B6%E9%81%8A%E8%A8%98-Iceland-DAY-2-104-1.jpg?resize=1024%2C683&quality=89&ssl=1",
+                },
+                {
+                  name: "Túnfífill Guesthouse",
+                  note: "便宜、有露天熱水池、桑拿房、一個很可愛的住宿",
+                  mapLink: "https://maps.app.goo.gl/N8jJMJhLdssRXRvH7",
+                  expanded: true,
+                  img: "https://tunfifillguesthousequiethvammstangi.is-hotels.com/data/Photos/OriginalPhoto/15524/1552467/1552467838/photo-tunfifill-guesthouse-hvammstangi-4.JPEG",
+                },
+              ],
+              stay: {
+                name: "Túnfífill Guesthouse",
+                link: "https://maps.app.goo.gl/2fUXNzifSEvigSHz6",
+              },
+              weather: { temp: "0°C", desc: "晴", wear: "大衣、圍巾、手套" },
+            },
+            {
+              shortDate: "03/31",
+              titleEmoji: "🦭",
+              transportTitle: "斯奈山半島巡禮",
+              calLabel: "🦭<br>半島",
+              mode: "自駕",
+              driveTime: "5小時",
+              description: "草帽山探尋。",
+              spots: [
+                {
+                  name: "教會山 Kirkjufell",
+                  note: "冰與火之歌權力遊戲電影場景",
+                  mapLink: "https://maps.app.goo.gl/KHdJAWrcBjTvDigy5",
+                  expanded: true,
+                  img: "https://www.sundaytour.com.tw/upfiles/chinese/attractions/tw_attractions_caty1660786743_1.jpg",
+                },
+                {
+                  name: "Ingjaldshóll Church",
+                  note: "被說是檢查視力的驗光紅色教堂、在下面停在路邊拍照就走了",
+                  mapLink: "https://maps.app.goo.gl/8YrVt18y9YXiRrED8",
+                  expanded: true,
+                  img: "https://cdn.prod.rexby.com/image/144645d7e48d447e9500ce21fc37e502?format=webp&width=1080&height=1350",
+                },
+                {
+                  name: "黑沙灘 ",
+                  note: "風大到懷疑人生，地貌很特別",
+                  mapLink: "https://maps.app.goo.gl/eCXumpLiXLCBBiwdA",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyw40DdMJ6n4Pm8UuxCzFX7C1E-RFIzjQwJA&s",
+                },
+                {
+                  name: "海豹沙灘 Ytri Tunga",
+                  note: "可以看到海豹群的黑色沙灘",
+                  mapLink: "https://maps.app.goo.gl/WJi1DSmXyaJtMf7LA",
+                  expanded: true,
+                  img: "https://cdn.prod.website-files.com/64bb16197189ac01d3cda7a3/68a2bca0e7e8b51466ed7395_Harbor_seals-_Ytri_Tunga_Beach-_Iceland-_20240714_1218_1024.webp",
+                },
+              ],
+              stay: {
+                name: "Snorrastaðir Campsite",
+                link: "https://maps.app.goo.gl/YbKXuiRvmByHYR296",
+              },
+              weather: {
+                temp: "1°C",
+                desc: "超強風",
+                wear: "毛帽、防風外套、小心被吹走",
+              },
+            },
+            {
+              shortDate: "04/01",
+              titleEmoji: "🛒",
+              transportTitle: "瀑布與市區補貨",
+              calLabel: "🛒<br>市區",
+              mode: "自駕",
+              driveTime: "3小時",
+              description:
+                "賞鯨行程被取消、熔岩瀑布藍色漸層很美、雷克雅維克市區步行",
+              spots: [
+                {
+                  name: "熔岩瀑布 Barnafoss",
+                  note: "蒂芬妮藍色的瀑布",
+                  mapLink: "https://maps.app.goo.gl/MYeXubsS87nsC7R16",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7KiMt7wADzomLTpy5os1RNbl40kTCCMa2WA&s",
+                },
+                {
+                  name: "雷克雅維克市區採購",
+                  note: "超市採購，買巧克力、魚子醬、奶油、魚油（應該多買一點）、冰島可樂、冰島水、巧克力牛奶",
+                  mapLink: "https://maps.app.goo.gl/MYeXubsS87nsC7R16",
+                  expanded: true,
+                  img: "https://i0.wp.com/unlock-iceland.com/wp-content/uploads/2018/10/22424512_1650805924970425_8836434782281154212_o-2-e1546665650652.jpg?fit=1362%2C1023&ssl=1",
+                },
+                {
+                  name: "Hotel Laxnes",
+                  note: "設施簡單、裡面的廊道展示有點像小型博物館、沒有樓梯",
+                  mapLink: "https://maps.app.goo.gl/Tx1Rd9Fmts5bQ2peA",
+                  expanded: true,
+                  img: "https://z.cdrst.com/foto/hotel-sf/1218d85f/granderesp/foto-hotel-1218cdb5.jpg",
+                },
+              ],
+              stay: {
+                name: "Hotel Laxnes",
+                link: "https://maps.app.goo.gl/Tx1Rd9Fmts5bQ2peA",
+              },
+              weather: { temp: "3°C", desc: "陰", wear: "大衣外套、圍巾" },
+            },
+            {
+              shortDate: "04/02",
+              titleEmoji: "♨️",
+              transportTitle: "Sky Lagoon 海景溫泉",
+              calLabel: "♨️<br>泡湯",
+              mode: "自駕",
+              description: "海景溫泉",
+              spots: [
+                {
+                  name: "Sky Lagoon 🌟",
+                  note: "七步療癒：溫泉-冷水-桑拿-水霧-身體磨砂-蒸氣房-淋浴",
+                  mapLink: "https://maps.app.goo.gl/hGpE2Ddz71DngwC27",
+                  expanded: true,
+                  img: "https://dev.muddystilettos.co.uk/wp-content/uploads/2025/06/sky-lagoon-iceland-SKY_LAGOON_MINI78845-copy-2.jpg",
+                },
+                {
+                  name: "太陽航海者",
+                  note: "一個簡易的地標...",
+                  mapLink: "https://maps.app.goo.gl/yPgoM8UX8jXQJ2FQ8",
+                  expanded: true,
+                  img: "https://photo.settour.com.tw/900x600/https://www.settour.com.tw/ss_img/info/location/REK/K0/REK0000037/REK0000037_82373.jpg",
+                },
+                {
+                  name: "Brauð & Co",
+                  note: "知名肉桂捲",
+                  mapLink: "https://maps.app.goo.gl/JBpRsgNXfAZdt7JK7",
+                  expanded: true,
+                  img: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/74/07/ba/croissant-duty.jpg?w=900&h=500&s=1",
+                },
+                {
+                  name: "Reykjavik Residence Hotel ",
+                  note: "超超超超讚的豪華公寓，裝潢高級舒服、設備齊全也乾淨、也包含早餐",
+                  mapLink: "https://maps.app.goo.gl/5LxrBmWsRXRgfgCh9",
+                  expanded: true,
+                  img: "https://www.hotel-reykjavik.com/data/Images/OriginalPhoto/7028/702835/702835663/reykjavik-reykjavik-residence-apartment-hotel-image-1.JPEG",
+                },
+              ],
+              stay: {
+                name: "Reykjavik Residence Hotel",
+                link: "https://maps.app.goo.gl/5LxrBmWsRXRgfgCh9",
+              },
+              weather: { temp: "5°C", desc: "晴", wear: "保暖外套" },
+            },
+            {
+              shortDate: "04/03",
+              titleEmoji: "🌹",
+              transportTitle: "回倫敦：歌劇魅影",
+              calLabel: "🌹<br>歌劇",
+              mode: "飛機+Uber",
+              description: "返回倫敦，歌劇魅影",
+              spots: [
+                {
+                  name: "EZY2636｜凱夫拉維克國際機場",
+                  note: "9:00冰島-12:55倫敦 機場伴手禮店有點好逛.. 上飛機前再吃一次熱狗好讚",
+                  mapLink: "https://maps.app.goo.gl/R9Nqkmo4BD6a665F7",
+                  expanded: true,
+                  img: "https://i0.wp.com/we4-travel.com/wp-content/uploads/2025/04/%E5%86%B0%E5%B3%B6%E9%81%8A%E8%A8%98-Iceland-DAY-1-71.jpg?resize=1024%2C683&quality=89&ssl=1",
+                },
+                {
+                  name: "歌劇魅影",
+                  note: "全世界只剩下倫敦看得到歌劇魅影！雖然聽沒很懂、但還是很興奮，還原經典場景水晶燈墜落、行雲流水的佈景切換、建議帶水入場",
+                  mapLink: "https://maps.app.goo.gl/kbWRgCa6PFUdFgzx7",
+                  expanded: true,
+                  img: "https://pimg.1px.tw/jane781006/1555390774-2776307232.jpg",
+                },
+                {
+                  name: "citizenM London Victoria",
+                  note: "地理位址很讚、晚上可以在一樓吃免費的麵包和可樂",
+                  mapLink: "https://maps.app.goo.gl/yqzZ3aTh3Aw2wQe87",
+                  expanded: true,
+                  img: "https://static21.com-hotel.com/uploads/hotel/98572/photo/citizenm-london-victoria-station_166343533317.jpg",
+                },
+              ],
+              stay: {
+                name: "citizenM London Victoria",
+                link: "https://maps.app.goo.gl/CitizenMVictoria",
+              },
+              weather: { temp: "12°C", desc: "涼爽", wear: "大衣" },
+            },
+            {
+              shortDate: "04/04",
+              titleEmoji: "🪨",
+              transportTitle: "自駕：多佛白崖",
+              calLabel: "🪨<br>白崖",
+              mode: "自駕",
+              driveTime: "4小時",
+              description: "自駕前往Dover，但天氣好才會比較美",
+              spots: [
+                {
+                  name: "坎特伯雷座堂",
+                  note: "世界文化遺產，英國最古老、著名的「主教座堂」之一",
+                  mapLink: "https://maps.app.goo.gl/4Cv9RCQwGdVmCVJR6",
+                  expanded: true,
+                  img: "https://cdn.getyourguide.com/image/format=auto,fit=crop,gravity=center,quality=60,width=400,height=265,dpr=2/tour_img/9ba09cd2c3bc8b25ba45cf0c60cd27f814ff27b4e875d8e1a622dd18a02a0fed.png",
+                },
+                {
+                  name: "多佛白崖",
+                  note: "白色岩石形成於約1億3千萬年前的白堊紀，走到底很遠、可以走一半就好",
+                  mapLink: "https://maps.app.goo.gl/G2bzwZhxXTsbapZm9",
+                  expanded: true,
+                  img: "https://img.honglingjin.co.uk/2019/07/white-cliffs-uk.jpg",
+                },
+              ],
+              stay: {
+                name: "Best Western Premier Dover",
+                link: "https://maps.app.goo.gl/AqRiDSRE4dh1s4Vz9",
+              },
+              weather: { temp: "11°C", desc: "風大", wear: "輕便防風" },
+            },
+            {
+              shortDate: "04/05",
+              transportTitle: "返台",
+              titleEmoji: "✈️",
+              calLabel: "✈️<br>返航",
+              mode: "自駕+機場",
+              description: "自駕回機場、搭乘汶萊航空返台、中轉汶萊機場過夜",
+              spots: [
+                {
+                  name: "BI098｜希斯洛機場",
+                  note: "17:15倫敦- 4/6 17:30汶萊｜提前兩小時到機場",
+                  mapLink: "https://maps.app.goo.gl/hm7hDX4MnmBd5M4x8",
+                  expanded: true,
+                  img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMiPAlNw-hNa3hsx5QU_FMVx79A-D94hG8ng&s",
+                },
+                {
+                  name: "汶萊過夜",
+                  note: "機場非常無聊，準備好泡麵、飲料、頸枕、離線追劇、舒服的外套，可以喝到限定的星巴克",
+                  mapLink: "https://maps.app.goo.gl/459vgTedv9gmnbHt5",
+                  expanded: true,
+                  img: "https://dragonceiling.com/wp-content/uploads/2024/11/Brunei-International-Airport-03.jpg",
+                },
+              ],
+              stay: { name: "機場過夜", link: "#" },
+              weather: { temp: "10°C", desc: "陰", wear: "休閒服" },
+            },
+          ]);
+
+          const activeDay = computed(
+            () => itinerary.value[activeDayIndex.value],
+          );
+          const allExpanded = ref(true); // 預設全部展開
+
+          const getCalendarDayClass = (month, day) => {
+            const dateStr = `${month}/${day.toString().padStart(2, "0")}`;
+            const foundIndex = itinerary.value.findIndex(
+              (item) => item.shortDate === dateStr,
+            );
+            if (foundIndex !== -1)
+              return "bg-sky-500 text-white shadow-lg shadow-sky-100 cursor-pointer";
+            return "text-slate-200";
+          };
+
+          const getCalendarLabel = (month, day) => {
+            const dateStr = `${month}/${day.toString().padStart(2, "0")}`;
+            const found = itinerary.value.find(
+              (item) => item.shortDate === dateStr,
+            );
+            return found ? found.calLabel : "";
+          };
+
+          const handleCalendarClick = (month, day) => {
+            const dateStr = `${month}/${day.toString().padStart(2, "0")}`;
+            const foundIndex = itinerary.value.findIndex(
+              (item) => item.shortDate === dateStr,
+            );
+            if (foundIndex !== -1) {
+              activeDayIndex.value = foundIndex;
+              currentView.value = "itinerary";
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          };
+
+          const toggleSpot = (index) => {
+            activeDay.value.spots[index].expanded =
+              !activeDay.value.spots[index].expanded;
+          };
+          const toggleAllSpots = () => {
+            allExpanded.value = !allExpanded.value;
+            // 將「當前選中日期」的所有景點狀態同步
+            activeDay.value.spots.forEach((spot) => {
+              spot.expanded = allExpanded.value;
+            });
+          };
+
+          const promptPhotoEdit = (index) => {
+            const currentImg = activeDay.value.spots[index].img || "";
+            const newUrl = prompt("請貼上圖片連結:", currentImg);
+            if (newUrl !== null) activeDay.value.spots[index].img = newUrl;
+          };
+
+          watch(currentView, () => setTimeout(() => lucide.createIcons(), 100));
+          onMounted(() => lucide.createIcons());
+
+          return {
+            currentView,
+            activeDayIndex,
+            itinerary,
+            activeDay,
+            expenses,
+            toggleSpot,
+            allExpanded,
+            toggleAllSpots,
+            promptPhotoEdit,
+            getCalendarDayClass,
+            getCalendarLabel,
+            handleCalendarClick,
+          };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
